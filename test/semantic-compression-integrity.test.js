@@ -36,3 +36,51 @@ test("integrity warnings preserve mixed case and whitespace normalization across
   const output = "値 42; 37.5 %; 2026-09-13; HTTPS://EXAMPLE.TEST/A; 0123456789ABCDEF0123456789ABCDEF01234567; ./SRC/APP.JS; REQUEST_ID = REQ-123; 禁止: keyを含めない。";
   assert.deepEqual(inspectCompressionIntegrity(input, output).warnings, []);
 });
+
+test("number exclusion preserves containing and partly overlapping date and percentage ranges", () => {
+  const cases = [
+    [
+      "2026-09-13 37.5%",
+      "2026-09-13 37.5%",
+      []
+    ],
+    [
+      "2026-09-13%",
+      "2026-09-13",
+      [
+        "missing_percentage_marker"
+      ]
+    ],
+    [
+      "2026-09-13.5",
+      "2026-09-13",
+      [
+        "missing_numeric_marker"
+      ]
+    ],
+    [
+      "2026-09-13.5%",
+      "2026-09-13.5%",
+      []
+    ],
+    [
+      "-12 2026-09-13 +42 7% -8",
+      "2026-09-13 7% -12 +42",
+      [
+        "missing_numeric_marker"
+      ]
+    ],
+    [
+      "2026/09/13 5% 2027/10/15 -2.5%",
+      "2026/09/13 5%",
+      [
+        "missing_percentage_marker",
+        "missing_date_marker",
+        "missing_file_path"
+      ]
+    ]
+  ];
+  for (const [input, output, warnings] of cases) {
+    assert.deepEqual(inspectCompressionIntegrity(input, output).warnings, warnings, input);
+  }
+});
