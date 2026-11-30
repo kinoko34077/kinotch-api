@@ -30,3 +30,9 @@ test("integrity warnings are empty when markers and negation remain", () => {
 test("integrity inspection does not treat empty input as a marker failure", () => {
   assert.deepEqual(inspectCompressionIntegrity("", "").warnings, []);
 });
+
+test("integrity warnings preserve mixed case and whitespace normalization across marker categories", () => {
+  const input = "値42、割合37.5%、日付2026-09-13、URL https://example.test/a、SHA 0123456789abcdef0123456789abcdef01234567、path ./src/app.js、request_id=req-123、禁止: keyを含めない。";
+  const output = "値 42; 37.5 %; 2026-09-13; HTTPS://EXAMPLE.TEST/A; 0123456789ABCDEF0123456789ABCDEF01234567; ./SRC/APP.JS; REQUEST_ID = REQ-123; 禁止: keyを含めない。";
+  assert.deepEqual(inspectCompressionIntegrity(input, output).warnings, []);
+});

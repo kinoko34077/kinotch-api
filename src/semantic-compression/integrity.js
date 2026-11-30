@@ -37,8 +37,7 @@ function normalizeForComparison(value) {
   return value.toLocaleLowerCase().replace(/\s+/gu, "");
 }
 
-function matchesAll(output, markers) {
-  const normalizedOutput = normalizeForComparison(output);
+function matchesAll(normalizedOutput, markers) {
   return markers.every((marker) => normalizedOutput.includes(normalizeForComparison(marker)));
 }
 
@@ -84,12 +83,12 @@ export function inspectCompressionIntegrity(inputText, compressedText) {
   const warnings = [];
   const normalizedOutput = normalizeForComparison(compressedText);
 
-  if (numbers.length > 0 && !matchesAll(compressedText, numbers)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_NUMERIC_MARKER);
-  if (percentages.length > 0 && !matchesAll(compressedText, percentages)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_PERCENTAGE_MARKER);
-  if (dates.length > 0 && !matchesAll(compressedText, dates)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_DATE_MARKER);
-  if (urls.length > 0 && !matchesAll(compressedText, urls)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_URL);
-  if (commitShas.length > 0 && !matchesAll(compressedText, commitShas)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_COMMIT_SHA);
-  if (filePaths.length > 0 && !matchesAll(compressedText, filePaths)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_FILE_PATH);
+  if (numbers.length > 0 && !matchesAll(normalizedOutput, numbers)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_NUMERIC_MARKER);
+  if (percentages.length > 0 && !matchesAll(normalizedOutput, percentages)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_PERCENTAGE_MARKER);
+  if (dates.length > 0 && !matchesAll(normalizedOutput, dates)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_DATE_MARKER);
+  if (urls.length > 0 && !matchesAll(normalizedOutput, urls)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_URL);
+  if (commitShas.length > 0 && !matchesAll(normalizedOutput, commitShas)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_COMMIT_SHA);
+  if (filePaths.length > 0 && !matchesAll(normalizedOutput, filePaths)) warnings.push(COMPRESSION_WARNING_CODES.MISSING_FILE_PATH);
   if (ids.some(({ key, value }) => !normalizedOutput.includes(normalizeForComparison(key)) || !normalizedOutput.includes(normalizeForComparison(value)))) {
     warnings.push(COMPRESSION_WARNING_CODES.MISSING_ID);
   }
