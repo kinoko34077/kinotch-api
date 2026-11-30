@@ -49,15 +49,23 @@ function extractUrls(text) {
   return Array.from(text.matchAll(URL_PATTERN), (match) => match[0].split(/[。、，,;；!?！？)）\]}]/u)[0]);
 }
 
-function extractNumbers(text, dates, percentages) {
-  const dateRanges = Array.from(text.matchAll(DATE_PATTERN), (match) => [match.index, match.index + match[0].length]);
-  const percentageRanges = Array.from(text.matchAll(PERCENTAGE_PATTERN), (match) => [match.index, match.index + match[0].length]);
-  return Array.from(text.matchAll(NUMBER_PATTERN), (match) => {
+function extractNumbers(text, dateMatches, percentageMatches) {
+  // Each match stream is ordered and non-overlapping. Once a range ends
+  // before the current number ends, it cannot contain any later number.
+  let dateIndex = 0;
+  let percentageIndex = 0;
+  const numbers = [];
+  for (const match of text.matchAll(NUMBER_PATTERN)) {
     const start = match.index;
     const end = start + match[0].length;
-    const inside = [...dateRanges, ...percentageRanges].some(([rangeStart, rangeEnd]) => start >= rangeStart && end <= rangeEnd);
-    return inside ? null : trimMarker(match[0]);
-  }).filter(Boolean).filter((marker) => !dates.includes(marker) && !percentages.includes(marker));
+    while (dateIndex < dateMatches.length &&
+      dateMatches[dateIndex].index + dateMatches[dateIndex][0].length < end) dateIndex++;
+    while (percentageIndex < percentageMatches.length &&
+      percentageMatches[percentageIndex].index + percentageMatches[percentageIndex][0].length < end) percentageIndex++;
+    if (dateMatches[dateIndex]?.index <= start || percentageMatches[percentageIndex]?.index <= start) continue;
+    numbers.push(trimMarker(match[0]));
+  }
+  return numbers;
 }
 
 function extractIds(text) {
@@ -72,9 +80,11 @@ export function inspectCompressionIntegrity(inputText, compressedText) {
     return { warnings: [] };
   }
 
-  const dates = extractMatches(inputText, DATE_PATTERN);
-  const percentages = extractMatches(inputText, PERCENTAGE_PATTERN);
-  const numbers = extractNumbers(inputText, dates, percentages);
+  const dateMatches = Array.from(inputText.matchAll(DATE_PATTERN));
+  const percentageMatches = Array.from(inputText.matchAll(PERCENTAGE_PATTERN));
+  const dates = dateMatches.map((match) => trimMarker(match[0]));
+  const percentages = percentageMatches.map((match) => trimMarker(match[0]));
+  const numbers = extractNumbers(inputText, dateMatches, percentageMatches);
   const urls = extractUrls(inputText);
   const commitShas = extractMatches(inputText, SHA_PATTERN).filter((value) => value.length >= 7);
   const filePaths = extractMatches(inputText, FILE_PATH_PATTERN).filter((value) => !/:\/\//u.test(value));
