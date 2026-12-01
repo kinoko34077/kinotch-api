@@ -16,7 +16,9 @@ export function policyMiddleware(policy) {
   return async (c, next) => {
     if (c.req.method !== policy.method) return methodError(c, policy.method);
 
-    const preAuthRateLimitError = await enforceRateLimit(c, policy, policy.preAuthRateLimit);
+    // Explicit null skips an absent optional stage; undefined would select
+    // the ordinary policy.rateLimit default and charge the same bucket twice.
+    const preAuthRateLimitError = await enforceRateLimit(c, policy, policy.preAuthRateLimit ?? null);
     if (preAuthRateLimitError) return preAuthRateLimitError;
 
     if (typeof policy.authenticate === "function") {
@@ -27,7 +29,7 @@ export function policyMiddleware(policy) {
     const rateLimitError = await enforceRateLimit(c, policy);
     if (rateLimitError) return rateLimitError;
 
-    const tokenRateLimitError = await enforceRateLimit(c, policy, policy.tokenRateLimit);
+    const tokenRateLimitError = await enforceRateLimit(c, policy, policy.tokenRateLimit ?? null);
     if (tokenRateLimitError) return tokenRateLimitError;
 
     const bodyLimitError = await enforceBodyLimit(c, policy);
