@@ -219,6 +219,32 @@ test("gateway enforces the body limit for requests without Content-Length", asyn
   assert.equal(upstreamCalls, 0);
 });
 
+test("ordinary GET and text POST consume exactly one configured rate-limit check per request", async () => {
+  const calls = [];
+  const countingLimiter = (binding) => ({
+    async limit({ key }) {
+      calls.push([binding, key]);
+      return { success: true };
+    },
+  });
+  const bindings = env({
+    GENERAL_RATE_LIMITER: countingLimiter("general"),
+    TEXT_RATE_LIMITER: countingLimiter("text"),
+  });
+  const ip = "192.0.2.1";
+  const health = await app.request("http://example.test/health", {
+    headers: { "CF-Connecting-IP": ip },
+  }, bindings);
+  assert.equal(health.status, 200);
+  const textResponse = await app.request("http://example.test/v1/transform", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": ip },
+    body: JSON.stringify({ text: "学校", profile: ["legacy-kanji"] }),
+  }, bindings);
+  assert.equal(textResponse.status, 200);
+  assert.deepEqual(calls, [["general", "health:" + ip], ["text", "transform:" + ip]]);
+});
+
 test("gateway enforces route rate limits and returns Retry-After", async () => {
   let upstreamCalls = 0;
   const response = await app.request("http://example.test/v1/time", {}, env({
