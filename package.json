@@ -51,7 +51,7 @@
   "dependencies": {
     "@modelcontextprotocol/server": "2.4.0",
     "agents": "^0.34.0",
-    "hono": "^4.13.19",
+    "hono": "^4.13.22",
     "jose": "^6.2.18",
     "zod": "^4.6.7"
   },
