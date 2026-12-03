@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   AuditRemoteError,
   aggregateAuditBatches,
+  callSystemOne,
   evaluateAudit,
   makeAuditBatches,
   validateSystemOneResponse,
@@ -205,4 +206,31 @@ test("evaluateAudit maps provider status failures, timeout, and partial batch fa
     (error) => error instanceof AuditRemoteError && error.code === "provider_internal",
   );
   assert.equal(calls, 2);
+});
+
+test("fixed TypeSafe provider rejects every redirect without forwarding credentials", async () => {
+  for (const status of [301, 302, 303, 307, 308]) {
+    let calls = 0;
+    await assert.rejects(
+      callSystemOne({
+        apiKey: "SYNTHETIC_KEY",
+        state: { files: [] },
+        questions: {},
+        timeoutMs: 1000,
+        fetchImpl: async (url, init) => {
+          calls += 1;
+          assert.equal(url, "https://api.typesafe.ai/v1/systemone");
+          assert.equal(init.redirect, "manual");
+          assert.equal(new Headers(init.headers).get("Authorization"), "Bearer SYNTHETIC_KEY");
+          return new Response("SYNTHETIC_REDIRECT_BODY", {
+            status,
+            headers: { Location: "https://other.invalid/SYNTHETIC_DESTINATION" },
+          });
+        },
+      }),
+      error => error instanceof AuditRemoteError && error.code === "provider_error"
+        && error.status === 502 && !/SYNTHETIC_/.test(error.message),
+    );
+    assert.equal(calls, 1);
+  }
 });

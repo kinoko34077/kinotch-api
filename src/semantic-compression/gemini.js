@@ -134,6 +134,7 @@ export async function requestGeminiCompression(
     try {
       response = await fetchImpl(GEMINI_INTERACTIONS_ENDPOINT, {
         method: "POST",
+        redirect: "manual",
         headers: {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey,
@@ -154,6 +155,11 @@ export async function requestGeminiCompression(
       throw new CompressionProviderError("provider_error", 502);
     }
 
+    // A fixed provider endpoint is the entire allowed destination. Never
+    // inspect an untrusted redirect body or forward credentials to Location.
+    if (response?.status >= 300 && response.status < 400) {
+      throw new CompressionProviderError("provider_error", 502);
+    }
     if (!response?.ok) {
       const diagnostic = buildProviderDiagnostic({
         upstreamStatus: response?.status,
