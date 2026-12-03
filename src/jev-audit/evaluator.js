@@ -322,6 +322,7 @@ export async function callSystemOne({ apiKey, state, questions, fetchImpl, timeo
   try {
     response = await fetchImpl(SYSTEM_ONE_URL, {
       method: "POST",
+      redirect: "manual",
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",

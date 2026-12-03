@@ -50,6 +50,7 @@ test("Worker sends one fixed stateless Interactions request", async () => {
 
   assert.equal(response.status, 200);
   assert.equal(request.input, "https://generativelanguage.googleapis.com/v1/interactions");
+  assert.equal(request.init.redirect, "manual");
   assert.equal(new Headers(request.init.headers).get("x-goog-api-key"), API_KEY);
   assert.equal(request.body.model, "gemini-3.5-flash-lite");
   assert.equal(request.body.input, "原文");
@@ -353,4 +354,37 @@ test("Worker maps timeout and missing secret without leaking configuration", asy
   );
   assert.equal(missingSecretResponse.status, 503);
   assert.equal((await missingSecretResponse.json()).error, "provider_unavailable");
+});
+
+
+test("fixed Gemini provider rejects every redirect without exposing location or response body", async () => {
+  for (const status of [301, 302, 303, 307, 308]) {
+    let calls = 0;
+    let diagnostics = 0;
+    const app = createCompressionWorkerApp({
+      onProviderDiagnostic: () => { diagnostics += 1; },
+      fetchImpl: async (url, init) => {
+        calls += 1;
+        assert.equal(url, "https://generativelanguage.googleapis.com/v1/interactions");
+        assert.equal(init.redirect, "manual");
+        assert.equal(new Headers(init.headers).get("x-goog-api-key"), API_KEY);
+        return new Response("SYNTHETIC_REDIRECT_BODY", {
+          status,
+          headers: { Location: "https://other.invalid/SYNTHETIC_DESTINATION" },
+        });
+      },
+    });
+    const response = await app.request(
+      "https://internal.test/v1/compress",
+      requestBody({ text: "原文", profile: "semantic-dense-v1" }),
+      { GEMINI_API_KEY: API_KEY },
+    );
+    assert.equal(response.status, 502);
+    assert.equal(calls, 1);
+    assert.equal(diagnostics, 0);
+    const body = await response.text();
+    assert.match(body, /provider_error/);
+    assert.doesNotMatch(body, /SYNTHETIC_|fixture-gemini-key/);
+    assert.equal(response.headers.get("Location"), null);
+  }
 });
