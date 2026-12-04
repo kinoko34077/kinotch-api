@@ -21,6 +21,7 @@ updates:
         exclude-patterns:
           - "agents"
           - "@modelcontextprotocol/server"
+          - "wrangler"
         update-types:
           - "minor"
           - "patch"
