@@ -46,6 +46,7 @@ Policy:
 - group compatible minor/patch version updates where GitHub supports grouping
 - isolate the peer-coupled `agents` and `@modelcontextprotocol/server` packages in their own group so an incompatible MCP-server update cannot block unrelated routine updates
 - exclude that peer-coupled pair from the blanket minor/patch group
+- exclude `wrangler` from the blanket minor/patch version-update group, leaving it eligible for individual updates: its OAuth, deployment and billing-related changes require an independent decision and must not block runtime dependency patches (2026-12-04, #150). This does not alter security-update settings or authorize a Wrangler upgrade.
 - keep major-version updates distinct rather than silently grouping them with routine minor/patch maintenance
 - do not configure deployment, release, auto-merge, credentials, or private registries
 
