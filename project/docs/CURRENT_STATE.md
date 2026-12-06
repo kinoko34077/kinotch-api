@@ -1,5 +1,13 @@
+# Current State
 
-## KAEP P3-B H2 offline Producer feasibility (2026-10-17; no deployment)
+## 2026-12-06 SOURCE — Semantic Compression #122 の false-success 修正（Production未反映）
+
+- [kinotch-api #122](https://github.com/kinoko34077/kinotch-api/issues/122) の非空65コードポイント入力にProviderが「入力なし」だけを返してHTTP成功になる欠陥を、[PR #156](https://github.com/kinoko34077/kinotch-api/pull/156) で修正。レビュー済みhead `9962108d3cc4a41b7c73c1e1dd0845f72af94a88` を squashし、source main commit は `0240929b2b05ab5eb50195ef33346826bbf0a342`。
+- 非空本文に対する `入力なし` / `処理対象なし` のみ（前後空白・終端句読点を除去して一致）を既存HTTP 502 `provider_invalid_response` へ送る。原文fallbackなし。固定合成入力、両sentinel、本文非漏えいをWorker mock testで検証。既存の短文・否定文 integrity regressionも同じtest suiteで継続実行。
+- PR CI #47626571243: 463 tests、462 pass、0 fail、1 skipped。PR Verify #47626571246 success。Post-main CI #47627412515 / Verify #47627412503 はmerge commit上でsuccess。
+- **Productionは本変更で更新していない。** Provider/API/Production request、credential/permission変更、deploy/releaseなし。Cloudflare現行versionの12/06 readbackは行っていない。#122はsource CIだけで閉じず、post-change Production/provider受入を引き続き未完了として保持する。
+
+ offline Producer feasibility (2026-10-17; no deployment)
 
 - H1 fake-only API contract accepted on main via kinotch-api #85 / PR #86, but no Hono production route or real caller identity is registered. H2 adds a bounded **offline-only** source GET budget/admission estimator and its negative tests plus `KAEP_AGENT_VIEW_H2.md`, without altering Gateway routes/policies/Worker bindings/credentials/release.
 - On accepted 40-public-repository historical baseline (129 GitHub REST GET), direct unauthenticated Cloudflare Worker every 60 seconds has a theoretical lower bound 2,460 GET/h vs GitHub no-auth general 60/h, and one historical scan exceeds Free external subrequest 50 per invocation. These are reference limits, not measured account usage or a verified free runtime. This option is not admitted.
