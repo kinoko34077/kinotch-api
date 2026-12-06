@@ -341,9 +341,11 @@ Gatewayが受け取るAuthorization header等の自動収集を避けるため�
 | `authentication_unavailable` | caller認証secret等が利用不能 |
 | `rate_limited` | Gateway rate limit |
 | `provider_rate_limited` | Provider 429 |
-| `provider_invalid_response` | Provider response構造不正 |
+| `provider_invalid_response` | Provider response構造不正、空出力、または非空本文に対して「入力なし」「処理対象なし」のみを返した場合 |
 | `provider_error` | Provider一般エラー |
 | `provider_timeout` | Provider timeout |
+
+非空本文に対する「入力なし」または「処理対象なし」のみの出力（前後空白・終端句読点を除去して一致）はHTTP 502 `provider_invalid_response`とし、原文fallbackは行わない。
 
 Googleのraw error bodyをcallerへ返さない。Provider 429で安全なRetry-Afterが存在する場合は、そのheaderを転送可能とする。Provider生成requestを無条件に自動再送しない。
 
