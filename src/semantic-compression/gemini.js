@@ -23,6 +23,13 @@ function invalidProviderResponse() {
   return new CompressionProviderError("provider_invalid_response", 502);
 }
 
+const NO_INPUT_OUTPUTS = new Set(["入力なし", "処理対象なし"]);
+
+function isNoInputOnlyOutput(value) {
+  const normalized = value.trim().replace(/[。．.!！?？]+$/u, "");
+  return NO_INPUT_OUTPUTS.has(normalized);
+}
+
 function normalizeRetryAfter(value) {
   if (typeof value !== "string" || !/^\d{1,6}$/.test(value)) return undefined;
   return value;
@@ -179,6 +186,9 @@ export async function requestGeminiCompression(
       throw invalidProviderResponse();
     }
     const compressedText = extractInteractionText(payload);
+    if (text.length > 0 && isNoInputOnlyOutput(compressedText)) {
+      throw invalidProviderResponse();
+    }
     const usage = normalizeInteractionUsage(payload.usage);
     if (typeof onUsage === "function") {
       try {

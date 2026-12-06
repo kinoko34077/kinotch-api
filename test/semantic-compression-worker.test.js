@@ -215,6 +215,27 @@ test("Worker rejects provider-context-unsafe text before provider access", async
   assert.equal(providerCalls, 0);
 });
 
+test("Worker rejects no-input-only provider output for non-empty text", async () => {
+  const input = "公開テスト用の短い説明文です。これは製品紹介の一般的な例で、秘密情報や個人情報を含みません。元の趣旨を維持して簡潔にしてください。";
+  assert.equal(Array.from(input).length, 65);
+
+  for (const providerOutput of ["入力なし", " 処理対象なし。 "]) {
+    const app = createCompressionWorkerApp({
+      fetchImpl: async () => completedResponse(providerOutput),
+    });
+    const response = await app.request(
+      "https://internal.test/v1/compress",
+      requestBody({ text: input, profile: "semantic-dense-v1" }),
+      { GEMINI_API_KEY: API_KEY },
+    );
+    const payload = await response.json();
+
+    assert.equal(response.status, 502);
+    assert.equal(payload.error, "provider_invalid_response");
+    assert.doesNotMatch(JSON.stringify(payload), /公開テスト用|入力なし|処理対象なし/);
+  }
+});
+
 test("Worker normalizes malformed provider output without exposing raw payload", async () => {
   const secretPayload = "provider-secret-response";
   const app = createCompressionWorkerApp({
