@@ -109,3 +109,13 @@ test("extension profile combination preserves the standard replacement set", asy
   assert.equal(response.status, 200);
   assert.deepEqual((await response.json()).texts, ["其をやるヿにした。", "分る"]);
 });
+
+test("Rubyflam Unicode handling through the existing HTTP ruby endpoint", async () => {
+  const response = await app.request("http://example.test/v1/ruby/parse", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({text:"😀𠮷野《よしの》"})
+  });
+  assert.equal(response.status,200);
+  const result=await response.json();
+  assert.deepEqual(result.segments,[{type:"text",text:"😀"},{type:"ruby",text:"𠮷野《よしの》",base:"𠮷野",ruby:"よしの"}]);
+});

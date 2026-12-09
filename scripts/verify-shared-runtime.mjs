@@ -8,12 +8,12 @@ const LOCK_PATH = path.join(ROOT, "src", "text-core", "runtime-source-lock.json"
 const EXPECTED = Object.freeze({
   schemaVersion: "1",
   sourceRepository: "kinoko34077/japanese-orthography",
-  coreCommit: "ad54ead84c98b31a733cafa3c88739a1b03aaf27",
+  coreCommit: "bd4a4dfaf5259c8ef38824a3da2c31e4af919dc1",
   artifactPath: "runtime",
   runtimeSemanticsVersion: "1"
 });
 const EXPECTED_FILES = Object.freeze([
-  { path: "src/text-core/vendor/transform-shared.js", upstreamPath: "runtime/transform-shared.js", gitBlob: "24518621cb7816f8daee6bc67911a14bed74cac6", byteLength: 44306 },
+  { path: "src/text-core/vendor/transform-shared.js", upstreamPath: "runtime/transform-shared.js", gitBlob: "0ddb8b08b73f718b4f9eec76fcc132884a7f8789", byteLength: 60773 },
   { path: "src/text-core/vendor/transform-engine.js", upstreamPath: "runtime/transform-engine.js", gitBlob: "9ed98ce3b8075828ee431ef30cfa7d9bcdd31f49", byteLength: 107309, requires: ["transform-shared"] },
   { path: "src/text-core/vendor/structured-dictionary.js", upstreamPath: "runtime/structured-dictionary.js", gitBlob: "21d9c1bc17b7ceadf29630d10ac3f905b2047883", byteLength: 21805 }
 ]);

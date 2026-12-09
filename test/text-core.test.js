@@ -67,3 +67,10 @@ test("core dictionary validator and compiler are available", () => {
   assert.equal(compiled[0].to, "學");
   assert.equal(compiled[0].enabled, true);
 });
+
+test("Rubyflam preserves Unicode through the shared legacy entry", () => {
+  assert.deepEqual(core.shared.parseRenderableRubySegments("😀𠮷野《よしの》"), [
+    {type:"text",text:"😀"},
+    {type:"ruby",text:"𠮷野《よしの》",base:"𠮷野",ruby:"よしの"}
+  ]);
+});
