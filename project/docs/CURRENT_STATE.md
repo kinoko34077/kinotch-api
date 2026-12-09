@@ -8,6 +8,14 @@
 
 # Current State
 
+## 2026-12-09 SOURCE — Rubyflam共有ルビ解析への移行（Production未反映）
+
+- [#158](https://github.com/kinoko34077/kinotch-api/issues/158) / [PR #159](https://github.com/kinoko34077/kinotch-api/pull/159) をsource main `1c518a0613419b5cfc961211675dee96ea7b2679` に統合。JO main `bd4a4dfaf5259c8ef38824a3da2c31e4af919dc1` の共有runtime（Rubyflam固定 `83eedb94d860422b65a5dd33a1a61829ef62e028`）を採用。合成runtime blob `0ddb8b08b73f718b4f9eec76fcc132884a7f8789`、残り2共有モジュールは不変。
+- 既存source-lock・verifier・snapshot生成器を再利用。snapshot hash `d5ebd676846b0d31082ae3d3a28d331e955f7b2a1941257e8051f1f7fe8b29ca`、辞書hash不変。旧互換5入口、HTTP契約を保持し、絵文字・補助平面漢字の破損を修正。
+- exact-head CI #48275396523（465 tests / 464 pass / 1 skip / 0 fail）、Verify #48275396458、Review #6257923514、同一tree、post-main CI #48277505356 / Verify #48277505024 SUCCESS。
+- Productionへのdeploy/release・認証・権限変更は行っていない。既存 #9 / #122 等の未受入状態と本家完全互換の保留は独立。描画APIの新機能採用は本変更の範囲外。
+
+
 ## 2026-12-06 SOURCE — Semantic Compression #122 の false-success 修正（Production未反映）
 
 - [kinotch-api #122](https://github.com/kinoko34077/kinotch-api/issues/122) の非空65コードポイント入力にProviderが「入力なし」だけを返してHTTP成功になる欠陥を、[PR #156](https://github.com/kinoko34077/kinotch-api/pull/156) で修正。レビュー済みhead `9962108d3cc4a41b7c73c1e1dd0845f72af94a88` を squashし、source main commit は `0240929b2b05ab5eb50195ef33346826bbf0a342`。
