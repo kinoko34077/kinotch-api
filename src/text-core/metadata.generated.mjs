@@ -2,6 +2,6 @@
 export const TEXT_CORE_METADATA_VERSION = "snapshot-v1";
 export const TEXT_CORE_RULE_SET_VERSION = "rules-v1";
 export const TEXT_CORE_DICTIONARY_VERSION = "dictionary-v1";
-export const TEXT_CORE_SNAPSHOT_HASH = "00bed9bd7fb3c628acda3dba89228372496f75d259851443be495c524bae0ad8";
+export const TEXT_CORE_SNAPSHOT_HASH = "d5ebd676846b0d31082ae3d3a28d331e955f7b2a1941257e8051f1f7fe8b29ca";
 export const TEXT_CORE_DICTIONARY_HASH = "d8cc9fa3f207ab09fb981e4b53d67ca8590a5ee185b9897daffad7d82042be41";
 export const TEXT_CORE_SOURCE_REVISION = "unknown";
