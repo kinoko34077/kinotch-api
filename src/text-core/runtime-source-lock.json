@@ -1,15 +1,15 @@
 {
   "schemaVersion": "1",
   "sourceRepository": "kinoko34077/japanese-orthography",
-  "coreCommit": "ad54ead84c98b31a733cafa3c88739a1b03aaf27",
+  "coreCommit": "bd4a4dfaf5259c8ef38824a3da2c31e4af919dc1",
   "artifactPath": "runtime",
   "runtimeSemanticsVersion": "1",
   "files": [
     {
       "path": "src/text-core/vendor/transform-shared.js",
       "upstreamPath": "runtime/transform-shared.js",
-      "gitBlob": "24518621cb7816f8daee6bc67911a14bed74cac6",
-      "byteLength": 44306
+      "gitBlob": "0ddb8b08b73f718b4f9eec76fcc132884a7f8789",
+      "byteLength": 60773
     },
     {
       "path": "src/text-core/vendor/transform-engine.js",
