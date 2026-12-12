@@ -49,8 +49,8 @@
     "check:shared-runtime": "node scripts/verify-shared-runtime.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "2.4.0",
-    "agents": "^0.34.1",
+    "@modelcontextprotocol/server": "2.5.0",
+    "agents": "^0.35.1",
     "hono": "^4.13.23",
     "jose": "^6.2.19",
     "zod": "^4.6.7"
