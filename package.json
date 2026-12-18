@@ -57,6 +57,6 @@
   },
   "devDependencies": {
     "json5": "^2.2.3",
-    "wrangler": "4.170.0"
+    "wrangler": "4.172.1"
   }
 }
